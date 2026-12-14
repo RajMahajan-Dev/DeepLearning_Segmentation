@@ -7,6 +7,8 @@ Per-defect probability thresholds, minimum component areas and classifier
 gates were tuned on out-of-fold predictions and live in params_v2.json.
 """
 
+import spaces
+
 import glob
 import json
 import os
@@ -30,7 +32,7 @@ COLOURS = {
 IMG_H, IMG_W = 128, 800
 IMG_MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
 IMG_STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
-DEVICE = "cpu"
+DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
 
 class UpscaleWrapper(nn.Module):
@@ -144,7 +146,7 @@ def load_pretrained_models():
     for path in sorted(glob.glob("v2_fold*.pt")):
         try:
             model = make_segmenter()
-            model.load_state_dict(torch.load(path, map_location=DEVICE))
+            model.load_state_dict(torch.load(path, map_location="cpu"))
             model.eval()
             models.append(model)
             loaded.append(path)
@@ -159,7 +161,7 @@ def load_scratch_model():
     try:
         model = SimpleUNet().to(DEVICE)
         model.load_state_dict(
-            torch.load("scratch_unet3_best.pt", map_location=DEVICE)
+            torch.load("scratch_unet3_best.pt", map_location="cpu")
         )
         model.eval()
         return model
@@ -214,6 +216,7 @@ def render(image_rgb, masks):
     return Image.fromarray(overlay), Image.fromarray(panel)
 
 
+@spaces.GPU(duration=60)
 def run(image, model_choice):
     if image is None:
         return None, None, "Upload a surface image to run the model."

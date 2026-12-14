@@ -48,21 +48,23 @@ Per-defect out-of-fold official scores after tuning: `defect_a` 0.6305,
 ## Run the demo locally
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements.txt gradio
 # place the trained weights next to app.py (v2_fold0.pt)
 python app.py
 ```
 
 The app loads every `v2_fold*.pt` file it finds and averages them. If
 `scratch_unet3_best.pt` is present, a model selector appears so the scratch
-baseline can be compared side by side. Sample images placed in an `examples/`
-folder show up as one-click examples.
+baseline can be compared side by side. The `examples/` folder holds sample surface images that show up in the
+demo as one-click examples, so visitors can test the model without
+uploading anything.
 
 ## Repository structure
 
 - `app.py` - Gradio demo: model definition, inference, thresholding, rendering
 - `requirements.txt` - CPU-only dependencies
 - `params_v2.json` - tuned per-defect thresholds
+- `examples/` - sample surface images for one-click testing in the demo
 - Model weights live in the Hugging Face Space, not in this repository
 
 ## Links
