@@ -258,8 +258,9 @@ with gr.Blocks(title="Surface Anomaly Segmentation") as demo:
         "# Surface Anomaly Segmentation\n"
         "Upload an industrial surface image. The model segments four defect "
         "types (`defect_a` to `defect_d`) and paints each one in its own "
-        "colour. Images are resized to 128x800, the size the model was "
-        "trained on.\n\n"
+        "colour: red is defect_a, orange is defect_b, blue is defect_c, "
+        "purple is defect_d. Images are resized to 128x800, the size the "
+        "model was trained on.\n\n"
         "Model: EfficientNet-B3 U-Net with a classifier head and a 2x "
         "upscale wrapper, flip test-time augmentation, per-defect thresholds "
         "tuned on out-of-fold predictions. Kaggle leaderboard score 0.69, "
@@ -272,7 +273,8 @@ with gr.Blocks(title="Surface Anomaly Segmentation") as demo:
         with gr.Column():
             input_image = gr.Image(type="pil", label="Surface image")
             model_choice = gr.Radio(
-                choices=CHOICES, value=CHOICES[0], label="Model"
+                choices=CHOICES, value=CHOICES[0], label="Model",
+                visible=len(CHOICES) > 1,
             )
             run_button = gr.Button("Detect defects", variant="primary")
         with gr.Column():
@@ -287,12 +289,16 @@ with gr.Blocks(title="Surface Anomaly Segmentation") as demo:
         path for path in glob.glob("*.jpg") + glob.glob("*.png")
         if not os.path.basename(path).startswith(("input_", "output_"))
     )
+    preferred = ["07ZFJM4GTO.jpg", "01FU5RJWWL.jpg", "01AOH74AT9.jpg"]
+    example_files.sort(
+        key=lambda path: preferred.index(path) if path in preferred else len(preferred)
+    )
     if example_files:
         gr.Examples(
-            examples=[[path, CHOICES[0]] for path in example_files],
-            inputs=[input_image, model_choice],
+            examples=[[path] for path in example_files],
+            inputs=[input_image],
             outputs=[overlay_image, result_table],
-            fn=run,
+            fn=lambda image: run(image, CHOICES[0]),
             cache_examples=False,
             run_on_click=True,
             label="Try an example, detection runs on click",
