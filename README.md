@@ -3,7 +3,7 @@
 Segmenting four industrial surface defect types (`defect_a` to `defect_d`) on
 128x800 surface images, with a live demo anyone can test in the browser.
 
-**Live demo:** https://huggingface.co/spaces/RajKing2151/surface-anomaly-segmentation
+**Live demo:** https://huggingface.co/spaces/RajKing2151/DeepLearning_Segmentation
 
 Upload a surface image and the model paints each defect type in its own
 colour, with a per-defect verdict, classifier probability and mask coverage.
@@ -67,7 +67,7 @@ folder show up as one-click examples.
 
 ## Links
 
-- Live demo: https://huggingface.co/spaces/RajKing2151/surface-anomaly-segmentation
+- Live demo: https://huggingface.co/spaces/RajKing2151/DeepLearning_Segmentation
 - Kaggle notebook: https://www.kaggle.com/code/rajshyammahajan/dl-23f1001305-notebook-t32026
 - Experiment tracking (Weights & Biases): https://forge.coreweave.com/wandb/rajmahajan-indian-institute-of-technology-madras/SurfaceGaurdAI1
 - Portfolio: https://rajportfolio.framer.ai/
