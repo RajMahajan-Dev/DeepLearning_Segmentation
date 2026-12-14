@@ -174,8 +174,7 @@ def predict_scratch(batch):
 
 def render(image_rgb, masks):
     overlay = image_rgb.copy()
-    panel = np.zeros((IMG_H * len(DEFECTS), IMG_W, 3), dtype=np.uint8)
-    for index, name in enumerate(DEFECTS):
+    for name in DEFECTS:
         colour = np.array(COLOURS[name], dtype=np.float32)
         mask = masks[name].astype(bool)
         if mask.any():
@@ -184,19 +183,14 @@ def render(image_rgb, masks):
                 masks[name], cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE
             )
             cv2.drawContours(overlay, contours, -1, COLOURS[name], 1)
-            panel[index * IMG_H:(index + 1) * IMG_H][mask] = COLOURS[name]
-        cv2.putText(
-            panel, name, (8, index * IMG_H + 20),
-            cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 255, 255), 1, cv2.LINE_AA,
-        )
-    return Image.fromarray(overlay), Image.fromarray(panel)
+    return Image.fromarray(overlay)
 
 @spaces.GPU(duration=60)
 def run(image, model_choice):
     if image is None:
-        return None, None, "Upload a surface image to run the model."
+        return None, "Upload a surface image to run the model."
     if not PRETRAINED_MODELS and SCRATCH_MODEL is None:
-        return None, None, (
+        return None, (
             "Model weights are not uploaded yet. "
             "Add `v2_fold0.pt` to this Space and restart it."
         )
@@ -237,7 +231,7 @@ def run(image, model_choice):
             f"| {100.0 * pixels / mask.size:.2f}% |"
         )
 
-    overlay, panel = render(image_rgb, masks)
+    overlay = render(image_rgb, masks)
     verdict = (
         "Defects found: " + ", ".join(detected)
         if detected else "Clean surface, no defect passed its tuned threshold."
@@ -247,7 +241,7 @@ def run(image, model_choice):
         "| Defect | Verdict | Classifier prob. | Mask pixels | Coverage |\n"
         "|---|---|---|---|---|\n" + "\n".join(rows)
     )
-    return overlay, panel, table
+    return overlay, table
 
 STATUS = (
     "Loaded weights: "
@@ -283,12 +277,11 @@ with gr.Blocks(title="Surface Anomaly Segmentation") as demo:
             run_button = gr.Button("Detect defects", variant="primary")
         with gr.Column():
             overlay_image = gr.Image(type="pil", label="Defects painted on image")
-            panel_image = gr.Image(type="pil", label="Mask per defect type")
             result_table = gr.Markdown()
     run_button.click(
         run,
         inputs=[input_image, model_choice],
-        outputs=[overlay_image, panel_image, result_table],
+        outputs=[overlay_image, result_table],
     )
     example_files = sorted(
         path for path in glob.glob("*.jpg") + glob.glob("*.png")
@@ -298,7 +291,7 @@ with gr.Blocks(title="Surface Anomaly Segmentation") as demo:
         gr.Examples(
             examples=[[path, CHOICES[0]] for path in example_files],
             inputs=[input_image, model_choice],
-            outputs=[overlay_image, panel_image, result_table],
+            outputs=[overlay_image, result_table],
             fn=run,
             cache_examples=False,
             run_on_click=True,
