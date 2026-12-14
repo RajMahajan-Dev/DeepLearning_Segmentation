@@ -297,6 +297,31 @@ with gr.Blocks(title="Surface Anomaly Segmentation") as demo:
             run_on_click=True,
             label="Try an example, detection runs on click",
         )
+    threshold_rows = []
+    for name in DEFECTS:
+        setting = PARAMS[name]
+        fallback = setting["fb_thr"] if setting["fb_thr"] is not None else "-"
+        threshold_rows.append(
+            f"| {name} | {setting['tau']} | {setting['min_area']} "
+            f"| {setting['cls_thr']} | {fallback} |"
+        )
+    gr.Markdown(
+        "## Parameters used\n\n"
+        "| Setting | Value |\n"
+        "|---|---|\n"
+        "| Architecture | U-Net with EfficientNet-B3 encoder (ImageNet pretrained), classifier head, 2x upscale wrapper |\n"
+        "| Input size | 128x800, ImageNet mean/std normalisation |\n"
+        "| Loss | BCE + Dice + 0.5 x classifier BCE |\n"
+        "| Optimizer | AdamW, learning rate 3e-4, weight decay 1e-4, cosine schedule |\n"
+        "| Training | 20 epochs, batch size 8, mixed precision, EMA 0.998 |\n"
+        "| Validation | 5-fold stratified cross-validation by defect combination, seed 42 |\n"
+        "| Augmentation | Horizontal flip, brightness/contrast jitter, weighted sampling for class imbalance |\n"
+        "| Inference | Flip test-time augmentation, per-defect tuned thresholds below |\n\n"
+        "Per-defect thresholds tuned on out-of-fold predictions:\n\n"
+        "| Defect | Probability threshold (tau) | Minimum component area | Classifier gate | Fallback gate |\n"
+        "|---|---|---|---|---|\n"
+        + "\n".join(threshold_rows)
+    )
     showcase_pairs = []
     for number in range(1, 4):
         pair = (f"input_{number}.jpg", f"output_{number}.jpg")
