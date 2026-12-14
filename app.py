@@ -290,7 +290,10 @@ with gr.Blocks(title="Surface Anomaly Segmentation") as demo:
         inputs=[input_image, model_choice],
         outputs=[overlay_image, panel_image, result_table],
     )
-    example_files = sorted(glob.glob("examples/*.png") + glob.glob("examples/*.jpg"))
+    example_files = sorted(
+        path for path in glob.glob("*.jpg") + glob.glob("*.png")
+        if not os.path.basename(path).startswith(("input_", "output_"))
+    )
     if example_files:
         gr.Examples(
             examples=[[path, CHOICES[0]] for path in example_files],
@@ -303,7 +306,7 @@ with gr.Blocks(title="Surface Anomaly Segmentation") as demo:
         )
     showcase_pairs = []
     for number in range(1, 4):
-        pair = (f"showcase/input_{number}.jpg", f"showcase/output_{number}.jpg")
+        pair = (f"input_{number}.jpg", f"output_{number}.jpg")
         if os.path.exists(pair[0]) and os.path.exists(pair[1]):
             showcase_pairs.append(pair)
     if showcase_pairs:
