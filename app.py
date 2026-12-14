@@ -324,7 +324,23 @@ with gr.Blocks(title="Surface Anomaly Segmentation") as demo:
             outputs=[overlay_image, panel_image, result_table],
             fn=run,
             cache_examples=False,
+            run_on_click=True,
+            label="Try an example, detection runs on click",
         )
+    showcase_pairs = []
+    for number in range(1, 4):
+        pair = (f"showcase/input_{number}.jpg", f"showcase/output_{number}.jpg")
+        if os.path.exists(pair[0]) and os.path.exists(pair[1]):
+            showcase_pairs.append(pair)
+    if showcase_pairs:
+        gr.Markdown(
+            "## Sample results\n"
+            "Input surface image and the defects the model painted on it."
+        )
+        for input_path, output_path in showcase_pairs:
+            with gr.Row():
+                gr.Image(value=input_path, label="Input", interactive=False)
+                gr.Image(value=output_path, label="Model output", interactive=False)
 
 if __name__ == "__main__":
     demo.launch()
