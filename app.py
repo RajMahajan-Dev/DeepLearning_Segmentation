@@ -1,12 +1,3 @@
-"""Surface anomaly segmentation demo.
-
-Upload a surface image and the model paints the four defect types it finds.
-The deployed model is an EfficientNet-B3 U-Net with a classifier head, trained
-on the Kaggle industrial surface defect competition (128x800 images).
-Per-defect probability thresholds, minimum component areas and classifier
-gates were tuned on out-of-fold predictions and live in params_v2.json.
-"""
-
 import spaces
 
 import glob
@@ -34,9 +25,7 @@ IMG_MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
 IMG_STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
-
 class UpscaleWrapper(nn.Module):
-    """Run the base network at 2x resolution, pool the mask back down."""
 
     def __init__(self, base):
         super().__init__()
@@ -48,7 +37,6 @@ class UpscaleWrapper(nn.Module):
         )
         return F.avg_pool2d(seg, 2), cls
 
-
 def make_segmenter():
     network = smp.Unet(
         "tu-efficientnet_b3",
@@ -59,9 +47,7 @@ def make_segmenter():
     )
     return UpscaleWrapper(network).to(DEVICE)
 
-
 class SimpleUNet(nn.Module):
-    """The from-scratch baseline: 2-level U-Net, 117k parameters."""
 
     def __init__(self):
         super().__init__()
@@ -98,7 +84,6 @@ class SimpleUNet(nn.Module):
         y1 = self.d1(torch.cat([self.up1(y2), x1], 1))
         return self.out(y1)
 
-
 def peak_component(prob, floor=0.05):
     peak = prob.max()
     binary = (prob > max(0.5 * peak, floor)).astype(np.uint8)
@@ -106,7 +91,6 @@ def peak_component(prob, floor=0.05):
     row, col = np.unravel_index(prob.argmax(), prob.shape)
     label = labels[row, col]
     return (labels == label) if label > 0 else None
-
 
 def apply_thresholds(prob, cls_prob, setting):
     mask = np.zeros(prob.shape, dtype=np.uint8)
@@ -125,7 +109,6 @@ def apply_thresholds(prob, cls_prob, setting):
             mask = component.astype(np.uint8)
     return mask
 
-
 def load_params():
     if os.path.exists("params_v2.json"):
         with open("params_v2.json") as handle:
@@ -137,9 +120,7 @@ def load_params():
         "defect_d": {"tau": 0.2, "min_area": 30, "cls_thr": 0.05, "fb_thr": None},
     }
 
-
 PARAMS = load_params()
-
 
 def load_pretrained_models():
     models, loaded = [], []
@@ -153,7 +134,6 @@ def load_pretrained_models():
         except Exception as error:
             print(f"Could not load {path}: {error}")
     return models, loaded
-
 
 def load_scratch_model():
     if not os.path.exists("scratch_unet3_best.pt"):
@@ -169,10 +149,8 @@ def load_scratch_model():
         print(f"Could not load scratch model: {error}")
         return None
 
-
 PRETRAINED_MODELS, LOADED_FOLDS = load_pretrained_models()
 SCRATCH_MODEL = load_scratch_model()
-
 
 @torch.no_grad()
 def predict_pretrained(batch):
@@ -187,14 +165,12 @@ def predict_pretrained(batch):
         cls_sum = cls_sum + cls / len(PRETRAINED_MODELS)
     return seg_sum[0].cpu().numpy(), cls_sum[0].cpu().numpy()
 
-
 @torch.no_grad()
 def predict_scratch(batch):
     seg = torch.sigmoid(SCRATCH_MODEL(batch).float())
     seg_flip = torch.sigmoid(SCRATCH_MODEL(torch.flip(batch, [3])).float())
     seg = (seg + torch.flip(seg_flip, [3])) / 2
     return seg[0].cpu().numpy()
-
 
 def render(image_rgb, masks):
     overlay = image_rgb.copy()
@@ -214,7 +190,6 @@ def render(image_rgb, masks):
             cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 255, 255), 1, cv2.LINE_AA,
         )
     return Image.fromarray(overlay), Image.fromarray(panel)
-
 
 @spaces.GPU(duration=60)
 def run(image, model_choice):
@@ -273,7 +248,6 @@ def run(image, model_choice):
         "|---|---|---|---|---|\n" + "\n".join(rows)
     )
     return overlay, panel, table
-
 
 STATUS = (
     "Loaded weights: "
