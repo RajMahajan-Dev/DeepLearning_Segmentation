@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.gradio/
+*.pt
+oof*.npy
+cov_v2.npy
+done_v2.json
+submission*.csv

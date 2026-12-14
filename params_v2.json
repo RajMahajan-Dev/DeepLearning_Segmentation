@@ -1,0 +1,26 @@
+{
+  "defect_a": {
+    "tau": 0.3,
+    "min_area": 100,
+    "cls_thr": 0.02,
+    "fb_thr": 0.2
+  },
+  "defect_b": {
+    "tau": 0.1,
+    "min_area": 0,
+    "cls_thr": 0.0,
+    "fb_thr": null
+  },
+  "defect_c": {
+    "tau": 0.4,
+    "min_area": 50,
+    "cls_thr": 0.2,
+    "fb_thr": null
+  },
+  "defect_d": {
+    "tau": 0.2,
+    "min_area": 30,
+    "cls_thr": 0.05,
+    "fb_thr": null
+  }
+}
